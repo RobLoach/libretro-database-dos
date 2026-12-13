@@ -23,8 +23,5 @@
   "bugs": {
     "url": "https://github.com/robloach/libretro-database-dos/issues"
   },
-  "homepage": "https://github.com/robloach/libretro-database-dos",
-  "dependencies": {
-    "robloach-datfile": "^2.4.0"
-  }
+  "homepage": "https://github.com/robloach/libretro-database-dos"
 }

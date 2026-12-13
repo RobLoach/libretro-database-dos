@@ -1,7 +1,7 @@
 const fs = require('fs')
 const path = require('path')
+const readline = require('readline')
 const zlib = require('zlib')
-const datfile = require('robloach-datfile')
 const acceptableExtensions = require('./lib/acceptableExtensions.json')
 const diskImageExtensions = require('./lib/diskImageExtensions.json')
 const rejectNames = require('./lib/rejectNames.json')
@@ -131,14 +131,43 @@ async function main() {
 	await downloadFile()
 
 	// Parse the TDC.dat file, using its header for the version.
-	const dat = await datfile.parseFile(tdcFile)
-	const header = dat.shift()
-	const version = getVersion(header.date)
-	const database = buildDatabase(dat)
+	const dat = await parseDat(fs.createReadStream(tdcFile))
+	const version = getVersion(dat.date)
+	const database = buildDatabase(dat.games)
 
 	// Save the file.
 	fs.writeFileSync('libretro-database/dat/DOS.dat', formatDat(database, version))
 	console.log(`Wrote ${database.length} games to libretro-database/dat/DOS.dat (version ${version})`)
+}
+
+/**
+ * Parses a DOSCenter .dat stream line by line, returning its date and games.
+ *
+ * Only the files that could identify a game are kept, since the full TDC .dat
+ * has millions of files and doesn't fit in memory otherwise.
+ */
+async function parseDat(input) {
+	const extensions = [...acceptableExtensions, ...diskImageExtensions]
+	const dat = { date: null, games: [] }
+	let game = null
+	for await (const line of readline.createInterface({ input, crlfDelay: Infinity })) {
+		const date = /^\s*Date:\s*(.*?)\s*$/.exec(line)
+		const name = /^\s*name "(.*)"\s*$/.exec(line)
+		const file = /^\s*file \( name (.+?) size (\d+) .*\bcrc ([0-9A-Fa-f]{8}) \)\s*$/.exec(line)
+		if (!game && date) {
+			dat.date = date[1]
+		} else if (/^\s*game \(\s*$/.test(line)) {
+			game = { name: '', entries: [] }
+			dat.games.push(game)
+		} else if (game && name) {
+			game.name = name[1]
+		} else if (game && file && extensions.includes(path.extname(file[1]).toLowerCase())) {
+			game.entries.push({ name: file[1], size: file[2], crc: file[3] })
+		} else if (/^\s*\)\s*$/.test(line)) {
+			game = null
+		}
+	}
+	return dat
 }
 
 /**
@@ -427,5 +456,6 @@ module.exports = {
 	getMetadata,
 	getTags,
 	getVersion,
+	parseDat,
 	readZipEntry
 }
