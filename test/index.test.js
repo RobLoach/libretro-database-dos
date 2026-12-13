@@ -80,6 +80,9 @@ test('getMetadata strips company suffixes', () => {
 	assert.deepStrictEqual(getMetadata('Game (1994)(Ediciones Manali, S.A.) [Action].zip').developer, 'Ediciones Manali')
 	assert.deepStrictEqual(getMetadata('Game (1994)(Ediciones Manali, S.A., Other Co) [Action].zip').developer, 'Ediciones Manali / Other Co')
 	assert.deepStrictEqual(getMetadata('Game (1994)(Limited Software) [Action].zip').developer, 'Limited Software')
+	assert.deepStrictEqual(getMetadata('Game (1994)(Synergistic Consultants, Incorporated) [Action].zip').developer, 'Synergistic Consultants')
+	assert.deepStrictEqual(getMetadata('Game (1994)(TerraGlyph Interactive Studios, L.P.) [Action].zip').developer, 'TerraGlyph Interactive Studios')
+	assert.deepStrictEqual(getMetadata('Game (1994)(Incorporated Software) [Action].zip').developer, 'Incorporated Software')
 })
 
 test('getMetadata languages', () => {
@@ -101,7 +104,8 @@ test('getMetadata splits multiple values with " / "', () => {
 	assert.deepStrictEqual(getMetadata('Game (1994)(KOEI Co., Ltd., Big Games) [Action].zip').developer, 'KOEI / Big Games')
 	assert.deepStrictEqual(getMetadata('Game (1994)(Erbe Software, S.A., Lucasfilm Games LLC) [Action].zip').developer, 'Erbe Software / Lucasfilm Games')
 	assert.deepStrictEqual(getMetadata('Game (1994)(Electronic Arts, The Software Toolworks) [Action].zip').developer, 'Electronic Arts / The Software Toolworks')
-	assert.deepStrictEqual(getMetadata('Game (1994)(Coca-Cola Company, The) [Action].zip').developer, 'Coca-Cola Company, The')
+	assert.deepStrictEqual(getMetadata('Game (1994)(Coca-Cola Company, The) [Action].zip').developer, 'The Coca-Cola Company')
+	assert.deepStrictEqual(getMetadata('Game (1994)(Edge, The, Big Games) [Action].zip').developer, 'The Edge / Big Games')
 	assert.deepStrictEqual(getMetadata('Game (1994)(Arthur Wells, Jr.) [Action].zip').developer, 'Arthur Wells, Jr.')
 	assert.deepStrictEqual(getMetadata('Game (1994)(8-Bit Productions, LLC.) [Action].zip').developer, '8-Bit Productions')
 	assert.deepStrictEqual(getMetadata('Game (1994)(Davidson & Associates) [Action].zip').developer, 'Davidson & Associates')
