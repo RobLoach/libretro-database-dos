@@ -10,8 +10,10 @@ const {
 	getMetadata,
 	getTags,
 	getVersion,
+	parseDat,
 	readZipEntry
 } = require('..')
+const { Readable } = require('node:stream')
 
 test('cleanGameName', () => {
 	assert.strictEqual(cleanGameName('4 to Save Toon Land (1995)(PPPTeam) [Action].zip'), '4 to Save Toon Land')
@@ -142,6 +144,30 @@ test('acceptableFile', () => {
 	assert.strictEqual(acceptableFile({ name: 'README.TXT' }), false)
 	assert.strictEqual(acceptableFile({ name: 'SETUP.EXE' }), false)
 	assert.strictEqual(acceptableFile({ name: 'DOS4GW.EXE' }), false)
+})
+
+test('parseDat', async () => {
+	const dat = await parseDat(Readable.from(['\uFEFFDOSCenter (\r\n\tName:The DOS Collection .dat\r\n\tDate: Saturday, December 12, 2026@00:01\r\n)\r\n',
+		'game (\r\n\tname "Gorillas (1991)(Microsoft) [Action].zip"\r\n',
+		'\tfile ( name GORILLA.BAS size 100 date 1991/01/01 00:00:00 crc 1111ABCD )\r\n',
+		'\tfile ( name GORILLA.BAT size 20 date 1991/01/01 00:00:00 crc 22222222 )\r\n',
+		'\tfile ( name MY GAME.EXE size 300 date 1991/01/01 00:00:00 crc 33333333 )\r\n',
+		'\tfile ( name cga\\BOND.IMA size 400 date 1991/01/01 00:00:00 crc 44444444 )\r\n)\r\n\r\n',
+		'game (\r\n\tname "Empty (1991)(Foo) [Action].zip"\r\n)\r\n']))
+	assert.deepStrictEqual(dat, {
+		date: 'Saturday, December 12, 2026@00:01',
+		games: [
+			{
+				name: 'Gorillas (1991)(Microsoft) [Action].zip',
+				entries: [
+					{ name: 'GORILLA.BAT', size: '20', crc: '22222222' },
+					{ name: 'MY GAME.EXE', size: '300', crc: '33333333' },
+					{ name: 'cga\\BOND.IMA', size: '400', crc: '44444444' }
+				]
+			},
+			{ name: 'Empty (1991)(Foo) [Action].zip', entries: [] }
+		]
+	})
 })
 
 test('getVersion', () => {
