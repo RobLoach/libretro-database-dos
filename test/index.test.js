@@ -35,21 +35,18 @@ test('getMetadata', () => {
 	assert.deepStrictEqual(getMetadata('King\'s Quest II- Romancing the Throne v2.2 (AGI 2.917) (1988)(Sierra On-Line, Inc.) [Adventure].zip'), {
 		genre: 'Adventure',
 		releaseyear: '1988',
-		developer: 'Sierra On-Line',
-		publisher: 'Sierra On-Line'
+		developer: 'Sierra On-Line'
 	})
 	assert.deepStrictEqual(getMetadata('3D Dungeon RPG Maker (Ko) (1996)(MIR Game & Communication) [Role-Playing (RPG)].zip'), {
 		genre: 'Role-playing (RPG)',
 		releaseyear: '1996',
 		developer: 'MIR Game & Communication',
-		publisher: 'MIR Game & Communication',
 		language: 'Korean'
 	})
 	assert.deepStrictEqual(getMetadata('Hugo (De) (1995)(ITE Media ApS (Interactive Television Entertainment)) [Racing - Driving, Action].zip'), {
 		genre: 'Racing / Action',
 		releaseyear: '1995',
 		developer: 'ITE Media ApS (Interactive Television Entertainment)',
-		publisher: 'ITE Media ApS (Interactive Television Entertainment)',
 		language: 'German'
 	})
 	assert.deepStrictEqual(getMetadata('Might and Magic III (1991)(New World Computing, Inc.) [Role-Playing (RPG)].zip').developer, 'New World Computing')
@@ -62,7 +59,6 @@ test('getMetadata', () => {
 	assert.deepStrictEqual(getMetadata('Personal Copam (He) (19xx)(Micro-Ware) [Cards].zip'), {
 		genre: 'Card',
 		developer: 'Micro-Ware',
-		publisher: 'Micro-Ware',
 		language: 'Hebrew'
 	})
 	assert.deepStrictEqual(getMetadata('Unknown Game [SW]'), {})
@@ -259,7 +255,6 @@ test('buildDatabase', () => {
 		genre: 'Adventure',
 		releaseyear: '1989',
 		developer: 'Infogrames Europe SA',
-		publisher: 'Infogrames Europe SA',
 		language: 'English / German / French'
 	})
 })
@@ -270,7 +265,7 @@ test('formatDat', () => {
 		filename: 'GORILLA.BAT',
 		size: 20,
 		crc: '22222222',
-		meta: { genre: 'Action', releaseyear: '1991', developer: 'Microsoft', publisher: 'Microsoft', language: 'English' }
+		meta: { genre: 'Action', releaseyear: '1991', developer: 'Microsoft', language: 'English' }
 	}], '2026.10.25')
 	assert.ok(output.startsWith('clrmamepro (\n\tname "DOS"\n\tdescription "DOS"\n\tversion "2026.10.25"\n\textensions "bat|com|exe|ima|img"\n'))
 	assert.ok(output.endsWith(`
@@ -279,7 +274,6 @@ game (
 	genre "Action"
 	releaseyear "1991"
 	developer "Microsoft"
-	publisher "Microsoft"
 	language "English"
 	rom ( name "GORILLA.BAT" size 20 crc 22222222 )
 )
