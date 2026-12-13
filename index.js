@@ -409,7 +409,6 @@ function getMetadata(name) {
 		if (developer && developer !== '-') {
 			const names = (Object.hasOwn(developers, developer) ? [developer] : developer.split(publisherSeparator)).map(value => Object.hasOwn(developers, value) ? developers[value] : value.replace(companySuffix, '').replace(/^(.+), The$/, 'The $1'))
 			meta.developer = [...new Set(names)].join(' / ')
-			meta.publisher = meta.developer
 		}
 	}
 
