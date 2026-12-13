@@ -8,6 +8,7 @@ const rejectNames = require('./lib/rejectNames.json')
 const rejectGames = require('./lib/rejectGames.json')
 const rejectTags = require('./lib/rejectTags.json').map(pattern => new RegExp(pattern, 'i'))
 const genres = require('./lib/genres.json')
+const languages = require('./lib/languages.json')
 const developers = require('./lib/developers.json')
 const additions = require('./lib/additions.json')
 const pkg = require('./package.json')
@@ -15,11 +16,11 @@ const pkg = require('./package.json')
 // The TOSEC date and publisher, such as "(1990)(Sierra On-Line, Inc.)".
 const releasePattern = /\((\d{4}|\d{3}x|\d{2}xx)(?:-\d\d){0,2}\)\s*\(((?:[^()]|\([^()]*\))*)\)/
 
-// Company suffixes, like the ", Inc." in "Electronic Arts, Inc." or the " Co., Ltd." in "KOEI Co., Ltd.".
-const companySuffix = /,?\s+(?:Co\.,?\s*|Pty\.?\s+)?(?:Inc|Ltd)\.?(?=,|$)/gi
+// Company suffixes, like the ", Inc." in "Electronic Arts, Inc." or the " Corporation Plc." in "Prism Leisure Corporation Plc.".
+const companySuffix = /(?:,?\s+(?:Co\.?,?\s*|Pty\.?\s+)?(?:Inc|Ltd|Limited|Corporation|Corp|GmbH|LLC|L\.L\.C|Plc|S\.A|S\.L)\.?)+(?=,|$)/gi
 
 // The commas between multiple publishers, but not the ones before suffixes like ", S.A." or ", The".
-const publisherSeparator = /,\s+(?!(?:Inc|Ltd|LLC|L\.L\.C|L\.P|S\.A|S\.L|Jr|Incorporated|The)\.?(?:,|$))/
+const publisherSeparator = /,\s+(?!(?:Inc|Ltd|Limited|Corporation|Corp|GmbH|LLC|L\.L\.C|L\.P|Plc|S\.A|S\.L|Jr|Incorporated|The)\.?(?:,|$))/
 
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
@@ -374,14 +375,40 @@ function getMetadata(name) {
 		if (/^\d{4}$/.test(release[1])) {
 			meta.releaseyear = release[1]
 		}
+		// TOSEC names only give the publisher, which is also the best guess for the developer.
 		const developer = release[2].replaceAll('"', '').trim()
 		if (developer && developer !== '-') {
 			const names = (Object.hasOwn(developers, developer) ? [developer] : developer.split(publisherSeparator)).map(value => Object.hasOwn(developers, value) ? developers[value] : value.replace(companySuffix, ''))
 			meta.developer = [...new Set(names)].join(' / ')
+			meta.publisher = meta.developer
 		}
 	}
 
+	const language = getLanguages(name)
+	if (language.length) {
+		meta.language = language.join(' / ')
+	}
+
 	return meta
+}
+
+/**
+ * Retrieves the languages from the given game name, like "(En-De)" or the fan translation tag "[tr Ru]".
+ */
+function getLanguages(name) {
+	const release = name.match(releasePattern)
+	const title = release ? name.slice(0, release.index) : name
+	const codes = []
+	for (const match of title.matchAll(/\(([A-Z][a-z](?:-[A-Z][a-z])*)\)/g)) {
+		codes.push(...match[1].split('-'))
+	}
+	for (const tag of getTags(name)) {
+		const translation = /^tr ([A-Z][a-z])\b/.exec(tag)
+		if (translation) {
+			codes.push(translation[1])
+		}
+	}
+	return [...new Set(codes.filter(code => Object.hasOwn(languages, code)).map(code => languages[code]))]
 }
 
 if (require.main === module) {
