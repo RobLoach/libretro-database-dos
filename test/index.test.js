@@ -33,17 +33,22 @@ test('getMetadata', () => {
 	assert.deepStrictEqual(getMetadata('King\'s Quest II- Romancing the Throne v2.2 (AGI 2.917) (1988)(Sierra On-Line, Inc.) [Adventure].zip'), {
 		genre: 'Adventure',
 		releaseyear: '1988',
-		developer: 'Sierra On-Line'
+		developer: 'Sierra On-Line',
+		publisher: 'Sierra On-Line'
 	})
 	assert.deepStrictEqual(getMetadata('3D Dungeon RPG Maker (Ko) (1996)(MIR Game & Communication) [Role-Playing (RPG)].zip'), {
 		genre: 'Role-playing (RPG)',
 		releaseyear: '1996',
-		developer: 'MIR Game & Communication'
+		developer: 'MIR Game & Communication',
+		publisher: 'MIR Game & Communication',
+		language: 'Korean'
 	})
 	assert.deepStrictEqual(getMetadata('Hugo (De) (1995)(ITE Media ApS (Interactive Television Entertainment)) [Racing - Driving, Action].zip'), {
 		genre: 'Racing / Action',
 		releaseyear: '1995',
-		developer: 'ITE Media ApS (Interactive Television Entertainment)'
+		developer: 'ITE Media ApS (Interactive Television Entertainment)',
+		publisher: 'ITE Media ApS (Interactive Television Entertainment)',
+		language: 'German'
 	})
 	assert.deepStrictEqual(getMetadata('Might and Magic III (1991)(New World Computing, Inc.) [Role-Playing (RPG)].zip').developer, 'New World Computing')
 	assert.deepStrictEqual(getMetadata('Nobunaga\'s Ambition (1988)(KOEI Co., Ltd.) [Strategy].zip').developer, 'KOEI')
@@ -54,9 +59,40 @@ test('getMetadata', () => {
 	assert.deepStrictEqual(getMetadata('Das Schwarze Auge- Sternenschweif (De) (1997)(TREND Redaktions- und Verlagsgesellschaft) [Role-Playing (RPG)].zip').developer, 'TREND Redaktions- und Verlagsgesellschaft')
 	assert.deepStrictEqual(getMetadata('Personal Copam (He) (19xx)(Micro-Ware) [Cards].zip'), {
 		genre: 'Card',
-		developer: 'Micro-Ware'
+		developer: 'Micro-Ware',
+		publisher: 'Micro-Ware',
+		language: 'Hebrew'
 	})
 	assert.deepStrictEqual(getMetadata('Unknown Game [SW]'), {})
+	assert.deepStrictEqual(getMetadata('Pong (1994)(Foo) [Sports, Tennis].zip').genre, 'Sports')
+	assert.deepStrictEqual(getMetadata('Kampfgruppe (1987)(Strategic Simulations, Inc.) [Strategy, War].zip').genre, 'Strategy')
+	assert.deepStrictEqual(getMetadata('Midway Campaign (1982)(The Avalon Hill Game Company) [War].zip').genre, 'Strategy')
+})
+
+test('getMetadata strips company suffixes', () => {
+	assert.deepStrictEqual(getMetadata('Game (1994)(Psygnosis Limited) [Action].zip').developer, 'Psygnosis')
+	assert.deepStrictEqual(getMetadata('Game (1994)(Cinemaware Corporation) [Action].zip').developer, 'Cinemaware')
+	assert.deepStrictEqual(getMetadata('Game (1994)(Black Legend GmbH) [Action].zip').developer, 'Black Legend')
+	assert.deepStrictEqual(getMetadata('Game (1994)(LucasArts Entertainment Company LLC) [Action].zip').developer, 'LucasArts Entertainment Company')
+	assert.deepStrictEqual(getMetadata('Game (1994)(Prism Leisure Corporation Plc.) [Action].zip').developer, 'Prism Leisure')
+	assert.deepStrictEqual(getMetadata('Game (1994)(Prism Leisure Corporation Plc) [Action].zip').developer, 'Prism Leisure')
+	assert.deepStrictEqual(getMetadata('Game (1994)(Nexus Interact Corp., 3G Group) [Action].zip').developer, 'Nexus Interact / 3G Group')
+	assert.deepStrictEqual(getMetadata('Game (1994)(Ediciones Manali, S.A.) [Action].zip').developer, 'Ediciones Manali')
+	assert.deepStrictEqual(getMetadata('Game (1994)(Ediciones Manali, S.A., Other Co) [Action].zip').developer, 'Ediciones Manali / Other Co')
+	assert.deepStrictEqual(getMetadata('Game (1994)(Limited Software) [Action].zip').developer, 'Limited Software')
+	assert.deepStrictEqual(getMetadata('Game (1994)(Synergistic Consultants, Incorporated) [Action].zip').developer, 'Synergistic Consultants')
+	assert.deepStrictEqual(getMetadata('Game (1994)(TerraGlyph Interactive Studios, L.P.) [Action].zip').developer, 'TerraGlyph Interactive Studios')
+	assert.deepStrictEqual(getMetadata('Game (1994)(Incorporated Software) [Action].zip').developer, 'Incorporated Software')
+})
+
+test('getMetadata languages', () => {
+	assert.deepStrictEqual(getMetadata('Kult (En)(De)(Fr) (1989)(Infogrames Europe SA) [IMA][360k].zip').language, 'English / German / French')
+	assert.deepStrictEqual(getMetadata('Game (En-De) (1994)(Foo) [Action].zip').language, 'English / German')
+	assert.deepStrictEqual(getMetadata('Game [tr Ru] (1994)(Foo) [Action].zip').language, 'Russian')
+	assert.deepStrictEqual(getMetadata('Game (Es) [tr En] (1994)(Foo) [Action].zip').language, 'Spanish / English')
+	assert.deepStrictEqual(getMetadata('Game (Kr) (1994)(Foo) [Action].zip').language, 'Korean')
+	assert.deepStrictEqual(getMetadata('Game (1994)(Foo) [Action].zip').language, undefined)
+	assert.deepStrictEqual(getMetadata('Game (demo) (1994)(Ab) [Action].zip').language, undefined)
 })
 
 test('getMetadata splits multiple values with " / "', () => {
@@ -66,11 +102,12 @@ test('getMetadata splits multiple values with " / "', () => {
 	assert.deepStrictEqual(getMetadata('Game (1994)(GameTek, IJE) [Action].zip').developer, 'GameTek / IJE')
 	assert.deepStrictEqual(getMetadata('Game (1994)(Hudson Soft Company, Ltd., Electronic Arts, Inc.) [Action].zip').developer, 'Hudson Soft / Electronic Arts')
 	assert.deepStrictEqual(getMetadata('Game (1994)(KOEI Co., Ltd., Big Games) [Action].zip').developer, 'KOEI / Big Games')
-	assert.deepStrictEqual(getMetadata('Game (1994)(Erbe Software, S.A., Lucasfilm Games LLC) [Action].zip').developer, 'Erbe Software, S.A. / Lucasfilm Games LLC')
+	assert.deepStrictEqual(getMetadata('Game (1994)(Erbe Software, S.A., Lucasfilm Games LLC) [Action].zip').developer, 'Erbe Software / Lucasfilm Games')
 	assert.deepStrictEqual(getMetadata('Game (1994)(Electronic Arts, The Software Toolworks) [Action].zip').developer, 'Electronic Arts / The Software Toolworks')
-	assert.deepStrictEqual(getMetadata('Game (1994)(Coca-Cola Company, The) [Action].zip').developer, 'Coca-Cola Company, The')
+	assert.deepStrictEqual(getMetadata('Game (1994)(Coca-Cola Company, The) [Action].zip').developer, 'The Coca-Cola Company')
+	assert.deepStrictEqual(getMetadata('Game (1994)(Edge, The, Big Games) [Action].zip').developer, 'The Edge / Big Games')
 	assert.deepStrictEqual(getMetadata('Game (1994)(Arthur Wells, Jr.) [Action].zip').developer, 'Arthur Wells, Jr.')
-	assert.deepStrictEqual(getMetadata('Game (1994)(8-Bit Productions, LLC.) [Action].zip').developer, '8-Bit Productions, LLC.')
+	assert.deepStrictEqual(getMetadata('Game (1994)(8-Bit Productions, LLC.) [Action].zip').developer, '8-Bit Productions')
 	assert.deepStrictEqual(getMetadata('Game (1994)(Davidson & Associates) [Action].zip').developer, 'Davidson & Associates')
 	assert.deepStrictEqual(getMetadata('Game (1994)(Polarware - Penguin Software) [Action].zip').developer, 'Polarware - Penguin Software')
 	assert.deepStrictEqual(getMetadata('Game (1994)(Big Games, Big Games, Inc.) [Action].zip').developer, 'Big Games')
@@ -89,6 +126,12 @@ test('acceptableGame', () => {
 	assert.ok(!acceptableGame('Kult (En)(De)(Fr) [b1] (1989)(Infogrames Europe SA) [IMA][360k][cp].zip'))
 	assert.ok(!acceptableGame('F-19 Stealth Fighter - F-19 Roster Editor (1989) (Mark Bowman) [Simulation, Utility].zip'))
 	assert.ok(!acceptableGame('Links v1.52 (Installer) (1991)(Access Software, Inc.) [Simulation, Sports, Addon].zip'))
+	assert.ok(!acceptableGame('Templates of Doom (1989)(Solar Systems Software) [Educational, Addon].zip'))
+	for (const tag of ['Utilities', 'Utilty', 'Code Wheel', 'Audio Tape', 'Code', 'Star Map', 'Command line args', 'Command Line Parameters', 'Read_first', 'Loader', 'Speed Patch', 'DOSBox Patch', 'Mouse Support', 'Greek Fonts TSR']) {
+		assert.ok(!acceptableGame(`Game (1990)(Foo) [${tag}].zip`), tag)
+	}
+	assert.ok(acceptableGame('Code Breaker (1990)(Foo) [Puzzle].zip'))
+	assert.ok(acceptableGame('Map Maker (1990)(Foo) [Strategy].zip'))
 })
 
 test('acceptableFile', () => {
@@ -186,7 +229,9 @@ test('buildDatabase', () => {
 	assert.deepStrictEqual(database.find(game => game.filename === 'KULT_A.IMA').meta, {
 		genre: 'Adventure',
 		releaseyear: '1989',
-		developer: 'Infogrames Europe SA'
+		developer: 'Infogrames Europe SA',
+		publisher: 'Infogrames Europe SA',
+		language: 'English / German / French'
 	})
 })
 
@@ -196,7 +241,7 @@ test('formatDat', () => {
 		filename: 'GORILLA.BAT',
 		size: 20,
 		crc: '22222222',
-		meta: { genre: 'Action', releaseyear: '1991', developer: 'Microsoft' }
+		meta: { genre: 'Action', releaseyear: '1991', developer: 'Microsoft', publisher: 'Microsoft', language: 'English' }
 	}], '2026.10.25')
 	assert.ok(output.startsWith('clrmamepro (\n\tname "DOS"\n\tdescription "DOS"\n\tversion "2026.10.25"\n\textensions "bat|com|exe|ima|img"\n'))
 	assert.ok(output.endsWith(`
@@ -205,6 +250,8 @@ game (
 	genre "Action"
 	releaseyear "1991"
 	developer "Microsoft"
+	publisher "Microsoft"
+	language "English"
 	rom ( name "GORILLA.BAT" size 20 crc 22222222 )
 )
 `))
