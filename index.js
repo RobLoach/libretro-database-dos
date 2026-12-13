@@ -17,7 +17,7 @@ const pkg = require('./package.json')
 const releasePattern = /\((\d{4}|\d{3}x|\d{2}xx)(?:-\d\d){0,2}\)\s*\(((?:[^()]|\([^()]*\))*)\)/
 
 // Company suffixes, like the ", Inc." in "Electronic Arts, Inc." or the " Corporation Plc." in "Prism Leisure Corporation Plc.".
-const companySuffix = /(?:,?\s+(?:Co\.?,?\s*|Pty\.?\s+)?(?:Incorporated|Inc|Ltd|Limited|Corporation|Corp|GmbH|LLC|L\.L\.C|L\.P|Plc|S\.A|S\.L)\.?)+(?=,|$)/gi
+const companySuffix = /(?:,?\s+(?:Co\.?,?\s*|Pty\.?\s+)?(?:Incorporated|Inc|Ltd|Limited|Corporation|Corp|GmbH\s*&\s*Co\.?(?:\s*KG)?|GmbH|LLC|L\.L\.C|L\.P|Plc|S\.A|S\.L)\.?)+(?=,|$)/gi
 
 // The commas between multiple publishers, but not the ones before suffixes like ", S.A." or ", The".
 const publisherSeparator = /,\s+(?!(?:Inc|Ltd|Limited|Corporation|Corp|GmbH|LLC|L\.L\.C|L\.P|Plc|S\.A|S\.L|Jr|Incorporated|The)\.?(?:,|$))/
